@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Age Checker{% endblock %}
+
+{% block content %}
+<form id="personForm">
+    <label>
+        Name:
+        <input type="text" id="name" required>
+    </label>
+
+    <label>
+        Birth Year:
+        <input type="number" id="birth_year" required>
+    </label>
+
+    <button type="submit">Check</button>
+</form>
+
+<p id="result"></p>
+
+<script>
+    const form = document.getElementById("personForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const response = await fetch("/describe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: document.getElementById("name").value,
+                birth_year: parseInt(
+                    document.getElementById("birth_year").value
+                )
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            result.textContent = data.description;
+        } else {
+            result.textContent = "Error: " + data.detail;
+        }
+    });
+</script>
+{% endblock %}
